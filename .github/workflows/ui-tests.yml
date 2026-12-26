@@ -22,9 +22,11 @@ jobs:
 
       - name: Install the Mockphine CLI
         run: |
-          unzip -q tools/mockphine-cli-macos-arm64.zip -d "$RUNNER_TEMP/mockphine"
-          echo "MOCKPHINE=$RUNNER_TEMP/mockphine/mockphine" >> "$GITHUB_ENV"
-          "$RUNNER_TEMP/mockphine/mockphine" workspace inspect mocks/Shop.mockphine
+          brew tap mockphineapp/tap
+          brew trust mockphineapp/tap
+          brew install --cask mockphine-cli
+          mockphine --version
+          mockphine workspace inspect mocks/Shop.mockphine
 
       - name: Generate the project with XcodeGen
         if: matrix.generator == 'xcodegen'
