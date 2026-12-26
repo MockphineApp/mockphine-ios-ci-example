@@ -16,7 +16,7 @@ The recording comes from a run of this workflow on GitHub's runner, cut down to 
 
 The same clip as a video is [docs/ui-tests.mp4](docs/ui-tests.mp4).
 
-On 2026-11-21 both jobs passed on GitHub's `macos-26` runner with Xcode 26.6 and an iPhone 17 simulator on iOS 26.5. A job takes eight to ten minutes.
+On 2026-12-26 both jobs passed on GitHub's `macos-26` runner with version 0.8.0 of the Mockphine CLI and Xcode 26.6. A job takes eight to ten minutes.
 
 ## How it works
 
@@ -275,7 +275,7 @@ Add `RECORD_VIDEO=1` to record the simulator to `build/ui-tests.mp4`, and `DEVIC
 
 - **Choose errors with a response case.** Mockphine can also fail a share of an endpoint's requests at random. A share between 0 and 100 percent makes a test pass on some runs and fail on others.
 - **Keep delays short.** A delay on a response adds to the test's run time and must stay under the test's wait.
-- **Give UI tests long waits.** On GitHub's runner, launching the app in a fresh simulator took up to a minute in our runs. The sample's tests wait up to 120 seconds.
+- **Give UI tests long waits.** On GitHub's runner, the first launch of the app in a fresh simulator took between 15 and 100 seconds in our last run. The sample's tests wait up to 120 seconds.
 - **Use a fixed port** and keep it out of the range other tools on the runner use.
 - **Start one `server start` process for each server** your app calls.
 
