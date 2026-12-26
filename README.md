@@ -307,7 +307,7 @@ brew trust mockphineapp/tap
 brew install --cask mockphine-cli
 ```
 
-Homebrew takes a cask from a tap outside its own repository only after the Mac has added the tap and trusts it. The first two commands do that. To trust this one cask alone, run `brew trust --cask mockphineapp/tap/mockphine-cli` in place of the second one. The tool is signed and notarized, and it needs macOS 26 on Apple silicon.
+Homebrew takes a cask from a tap outside its own repository only after the Mac has added the tap and trusts the tap or the cask. The first two commands do that. To trust this one cask alone, run `brew trust --cask mockphineapp/tap/mockphine-cli` in place of the second one. The tool is signed and notarized, and it needs macOS 26 or later on Apple silicon.
 
 - **The app is on your runner.** Skip the cask. `brew install --cask mockphine` already links the same command, and the two casks conflict. Without that link, set `MOCKPHINE` to `/Applications/Mockphine.app/Contents/Helpers/mockphine`.
 - **You want one fixed version.** Homebrew installs the newest one. Download `mockphine-cli_X.Y.Z_arm64.zip` of the version you want, 0.8.0 or later, from [the releases page](https://github.com/MockphineApp/Mockphine/releases), unzip it, and set `MOCKPHINE` to the file.
