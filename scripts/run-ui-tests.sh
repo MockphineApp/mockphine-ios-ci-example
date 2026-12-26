@@ -3,12 +3,12 @@
 # mock's Request Log, stops the server, and exits with the tests' status.
 #
 # Environment:
-#   MOCKPHINE     path to the mockphine CLI (default: the CLI inside Mockphine.app)
+#   MOCKPHINE     path to the mockphine CLI (default: mockphine on your PATH)
 #   DEVICE_ID     simulator to use (default: an iPhone on the newest iOS runtime)
 #   RECORD_VIDEO  set to 1 to record the simulator to build/ui-tests.mp4
 set -u
 
-MOCKPHINE="${MOCKPHINE:-/Applications/Mockphine.app/Contents/Helpers/mockphine}"
+MOCKPHINE="${MOCKPHINE:-mockphine}"
 WORKSPACE="mocks/Shop.mockphine"
 SERVER_ID="ec372f8c-2148-4b98-8623-3e6d4b09101a"
 BASE_URL="http://127.0.0.1:47861"

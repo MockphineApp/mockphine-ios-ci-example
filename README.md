@@ -41,13 +41,12 @@ project.yml                     the project for XcodeGen
 Project.swift, Tuist.swift      the same project for Tuist
 mise.toml                       pins the Tuist version
 .github/workflows/ui-tests.yml  the workflow
-tools/                          a preview build of the Mockphine CLI (see the last section)
 ```
 
 ## Before you start
 
 - **A Mac runner.** The Mockphine CLI runs on macOS 26 or later on Apple silicon. This example uses GitHub's `macos-26` runner.
-- **The Mockphine CLI.** It ships inside the app at `/Applications/Mockphine.app/Contents/Helpers/mockphine`. This example uses a preview build from `tools/`; see [About the CLI in this repository](#about-the-cli-in-this-repository).
+- **The Mockphine CLI, 0.8.0 or later.** The workflow installs it with Homebrew, without the app. See [The CLI on the runner](#the-cli-on-the-runner).
 - **An app that can change its API address.** Step 2 shows the few lines this takes.
 
 ## Step 1: Build the mock and commit it
@@ -154,7 +153,7 @@ Each test picks its own answer through a header on its own requests. No test cha
 [scripts/run-ui-tests.sh](scripts/run-ui-tests.sh) is the whole integration. Its core:
 
 ```sh
-MOCKPHINE="${MOCKPHINE:-/Applications/Mockphine.app/Contents/Helpers/mockphine}"
+MOCKPHINE="${MOCKPHINE:-mockphine}"
 WORKSPACE="mocks/Shop.mockphine"
 SERVER_ID="ec372f8c-2148-4b98-8623-3e6d4b09101a"
 BASE_URL="http://127.0.0.1:47861"
@@ -217,8 +216,9 @@ jobs:
 
       - name: Install the Mockphine CLI
         run: |
-          unzip -q tools/mockphine-cli-macos-arm64.zip -d "$RUNNER_TEMP/mockphine"
-          echo "MOCKPHINE=$RUNNER_TEMP/mockphine/mockphine" >> "$GITHUB_ENV"
+          brew tap mockphineapp/tap
+          brew trust mockphineapp/tap
+          brew install --cask mockphine-cli
 
       - name: Generate the project with XcodeGen
         if: matrix.generator == 'xcodegen'
@@ -246,14 +246,14 @@ Your project needs one of the two generate steps, or neither if you commit the X
 
 ## Run it on your Mac
 
-With Mockphine installed in `/Applications`:
+The script runs the `mockphine` command on your PATH. `brew install --cask mockphine` and `brew install --cask mockphine-cli` both add it, and so does **Install** under **Command Line** in **Settings › General** of the app, once you add its folder to your PATH.
 
 ```sh
 xcodegen generate            # or: tuist generate --no-open
 scripts/run-ui-tests.sh
 ```
 
-Add `RECORD_VIDEO=1` to record the simulator to `build/ui-tests.mp4`, and `DEVICE_ID=<simulator id>` to choose the simulator.
+Add `RECORD_VIDEO=1` to record the simulator to `build/ui-tests.mp4`, and `DEVICE_ID=<simulator id>` to choose the simulator. `MOCKPHINE=/Applications/Mockphine.app/Contents/Helpers/mockphine` runs the CLI inside the app without a command on your PATH.
 
 ## What a run gives you
 
@@ -297,8 +297,18 @@ Add `RECORD_VIDEO=1` to record the simulator to `build/ui-tests.mp4`, and `DEVIC
 | A call gets 404 from the mock | No endpoint matched. Open the same document in Mockphine, run the server, repeat the call, and read the Diagnosis in the Request Inspector. |
 | The error case never answers | The header never reached the mock. Check `mock-requests.txt` for the status, and check that the app forwards `MOCK_STATE`. |
 
-## About the CLI in this repository
+## The CLI on the runner
 
-`tools/mockphine-cli-macos-arm64.zip` is a preview build of the Mockphine CLI, made for this example. It is ad-hoc signed and not notarized. The workflow unzips it and points the script at it through the `MOCKPHINE` variable.
+The runner has no Mockphine app, so the workflow installs the CLI alone:
 
-When your runner has the Mockphine app installed, drop the "Install the Mockphine CLI" step. The script then uses the CLI inside the app at `/Applications/Mockphine.app/Contents/Helpers/mockphine`.
+```sh
+brew tap mockphineapp/tap
+brew trust mockphineapp/tap
+brew install --cask mockphine-cli
+```
+
+Homebrew takes a cask from a tap outside its own repository only after the Mac has added the tap and trusts it. The first two commands do that. The tool is signed and notarized, and it needs macOS 26 on Apple silicon.
+
+- **The app is on your runner.** Skip the cask. `brew install --cask mockphine` already links the same command, and the two casks conflict. Without that link, set `MOCKPHINE` to `/Applications/Mockphine.app/Contents/Helpers/mockphine`.
+- **You want one fixed version.** Homebrew installs the newest one. Download `mockphine-cli_X.Y.Z_arm64.zip` of the version you want from [the releases page](https://github.com/MockphineApp/Mockphine/releases), unzip it, and set `MOCKPHINE` to the file.
+- **License.** Starting, listing, and editing a mock that is in your repository needs no license, so this example has none. A job that adds a server or an endpoint needs one: run `mockphine license activate` with the key on standard input, and `mockphine license deactivate` when the job ends, because each runner takes an activation of its own. This example has not tried that on a hosted runner.
